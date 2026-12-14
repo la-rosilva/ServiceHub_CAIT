@@ -1,0 +1,22 @@
+{
+  "name": "servicehub-database",
+  "version": "1.0.0",
+  "description": "MySQL schema and seed script for the ServiceHub Service Request Management platform",
+  "main": "seed.js",
+  "scripts": {
+    "seed": "node seed.js",
+    "seed:data-only": "node seed.js --no-schema"
+  },
+  "keywords": [
+    "servicehub",
+    "mysql",
+    "seed",
+    "service-request"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "mysql2": "^3.11.0"
+  }
+}
