@@ -149,7 +149,7 @@ export class RequestDetailPageComponent {
       size: file.size,
       type: file.type,
     })) {
-      this.attachmentFeedback.set(`${file.name} attached in this demo.`);
+      this.attachmentFeedback.set(`${file.name} attached.`);
       input.value = '';
     }
   }

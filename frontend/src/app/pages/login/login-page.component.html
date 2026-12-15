@@ -39,7 +39,6 @@
         <label class="form-label" for="register-password">Password</label>
         <input id="register-password" type="password" class="form-control" formControlName="password"
           autocomplete="new-password" />
-        <span class="form-hint">Must be 8 to 72 characters.</span>
         @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
         <span class="form-error">Password must be between 8 and 72 characters.</span>
         }

@@ -1,7 +1,6 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">{{ pageHeading().title }}</h1>
-    <p class="page-subtitle">{{ pageHeading().subtitle }}</p>
   </div>
 
   @if (store.currentUser()?.role === 'USER') {
@@ -39,7 +38,6 @@
         id="req-search"
         type="search"
         class="form-control"
-        placeholder="Reference no., title, or description..."
         [value]="searchQuery()"
         (input)="onSearch($event)"
       />
@@ -81,7 +79,6 @@
   @if (filteredRequests().length === 0) {
     <app-empty-state
       title="No matching service requests"
-      message="Try adjusting your filters or submit a new request."
     >
       <div class="empty-actions">
         <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">

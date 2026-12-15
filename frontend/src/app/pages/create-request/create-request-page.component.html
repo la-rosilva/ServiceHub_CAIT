@@ -1,15 +1,13 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">Submit a Service Request</h1>
-    <p class="page-subtitle">Describe your issue or request and select the matching category.</p>
   </div>
   <a routerLink="/requests" class="btn btn-secondary">Back to Requests</a>
 </div>
 
 @if (store.currentUser()?.role !== 'USER') {
 <div class="card">
-  <app-empty-state title="Only USER accounts can create requests"
-    message="Log out and sign in with a USER account to submit a new ticket.">
+  <app-empty-state title="Only USER accounts can create requests">
     <a routerLink="/requests" class="btn btn-primary btn-sm">Return to Requests</a>
   </app-empty-state>
 </div>
@@ -18,9 +16,7 @@
   <form [formGroup]="form" (ngSubmit)="submit()" class="card card-body create-form" novalidate>
     <div class="form-group">
       <label class="form-label" for="req-title">Title</label>
-      <input id="req-title" type="text" class="form-control" formControlName="title"
-        placeholder="Brief summary of what you need" />
-      <span class="form-hint">Up to 150 characters.</span>
+      <input id="req-title" type="text" class="form-control" formControlName="title" />
       @if (form.controls.title.touched && form.controls.title.invalid) {
       <span class="form-error">Title is required (max 150 characters).</span>
       }
@@ -48,8 +44,7 @@
 
     <div class="form-group">
       <label class="form-label" for="req-desc">Description</label>
-      <textarea id="req-desc" rows="5" class="form-control" formControlName="description"
-        placeholder="Include relevant details such as device name, error message, location, or urgency..."></textarea>
+      <textarea id="req-desc" rows="5" class="form-control" formControlName="description"></textarea>
       @if (form.controls.description.touched && form.controls.description.invalid) {
       <span class="form-error">Description is required.</span>
       }
@@ -65,7 +60,6 @@
         accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx"
         (change)="onFilesSelected($event)"
       />
-      <span class="form-hint">Add screenshots or documents to help explain your request. Files are only mocked in this demo.</span>
       @if (selectedFiles().length > 0) {
         <ul class="selected-files">
           @for (file of selectedFiles(); track $index) {
@@ -100,9 +94,6 @@
       <div class="sla-pill">Default SLA: {{ cat.defaultSlaHours }} hours</div>
     </div>
     }
-    <div class="info-note">
-      New requests start in <strong>OPEN</strong> status and receive an auto-generated reference number.
-    </div>
   </aside>
 </div>
 }

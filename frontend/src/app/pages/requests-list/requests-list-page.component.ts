@@ -39,17 +39,14 @@ export class RequestsListPageComponent {
       case 'ADMIN':
         return {
           title: 'All Service Requests',
-          subtitle: 'Monitor, assign, and update requests across all teams.',
         };
       case 'AGENT':
         return {
           title: 'Assigned Service Requests',
-          subtitle: 'Work through tickets currently assigned to you.',
         };
       default:
         return {
           title: 'My Service Requests',
-          subtitle: 'Track the progress of requests you have submitted.',
         };
     }
   });

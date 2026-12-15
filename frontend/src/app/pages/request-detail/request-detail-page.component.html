@@ -12,7 +12,6 @@
   <div class="card">
     <app-empty-state
       title="Request not found"
-      message="This service request does not exist or is not visible for the current role."
     >
       <a routerLink="/requests" class="btn btn-primary btn-sm">Go to Requests</a>
     </app-empty-state>
@@ -118,7 +117,6 @@
             <textarea
               class="form-control"
               rows="3"
-              placeholder="Add a reply..."
               [value]="commentText()"
               (input)="onCommentInput($event)"
             ></textarea>
@@ -199,11 +197,11 @@
         </section>
       </div>
 
+      @if (canAssignAgent() || canUpdateStatus()) {
       <aside class="detail-sidebar">
         @if (canAssignAgent()) {
           <section class="card card-body action-card">
             <h3 class="section-title">Assign Agent</h3>
-            <p class="action-help">Only active agents can be assigned to a request.</p>
             <div class="form-group">
               <label class="form-label" for="assign-agent">Agent</label>
               <select
@@ -212,7 +210,7 @@
                 [value]="selectedAgentId()"
                 (change)="onAgentSelect($event)"
               >
-                <option value="">Select an active agent...</option>
+                <option value="">—</option>
                 @for (agent of store.activeAgents(); track agent.id) {
                   <option [value]="agent.id">{{ agent.fullName }} ({{ agent.email }})</option>
                 }
@@ -232,7 +230,6 @@
         @if (canUpdateStatus()) {
           <section class="card card-body action-card">
             <h3 class="section-title">Update Status</h3>
-            <p class="action-help">Change the workflow state of this service request.</p>
             <div class="form-group">
               <label class="form-label" for="update-status">Status</label>
               <select
@@ -252,15 +249,8 @@
           </section>
         }
 
-        @if (!canAssignAgent() && !canUpdateStatus()) {
-          <section class="card card-body action-card">
-            <h3 class="section-title">Read-Only View</h3>
-            <p class="action-help">
-              Status updates and agent assignments are managed by support agents and administrators.
-            </p>
-          </section>
-        }
       </aside>
+      }
     </div>
   }
 }
