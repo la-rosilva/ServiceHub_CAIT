@@ -1,0 +1,266 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Service Request Details</h1>
+    @if (request(); as req) {
+      <p class="page-subtitle mono">{{ req.referenceNumber }} · ID #{{ req.id }}</p>
+    }
+  </div>
+  <a routerLink="/requests" class="btn btn-secondary">Back to Requests</a>
+</div>
+
+@if (!request()) {
+  <div class="card">
+    <app-empty-state
+      title="Request not found"
+      message="This service request does not exist or is not visible for the current role."
+    >
+      <a routerLink="/requests" class="btn btn-primary btn-sm">Go to Requests</a>
+    </app-empty-state>
+  </div>
+} @else {
+  @if (request(); as req) {
+    @if (feedbackMessage()) {
+      <div class="alert alert-success detail-alert" role="status">
+        {{ feedbackMessage() }}
+      </div>
+    }
+
+    <div class="detail-grid">
+      <div class="detail-main">
+        <section class="card card-body">
+          <div class="detail-top">
+            <div class="badges">
+              <app-status-badge [status]="req.status" />
+              <app-priority-badge [priority]="req.priority" />
+            </div>
+            <span class="created-meta">Created {{ req.createdAt | date: 'medium' }}</span>
+          </div>
+
+          <h2 class="request-title">{{ req.title }}</h2>
+          <p class="request-desc">{{ req.description }}</p>
+        </section>
+
+        <section class="card card-body">
+          <h3 class="section-title">Request Metadata</h3>
+          <dl class="meta-grid">
+            <div class="meta-item">
+              <dt>Reference No.</dt>
+              <dd class="mono">{{ req.referenceNumber }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Category</dt>
+              <dd>
+                {{ category()?.name ?? ('Category #' + req.categoryId) }}
+                @if (category(); as cat) {
+                  <span class="meta-sub">(SLA: {{ cat.defaultSlaHours }}h)</span>
+                }
+              </dd>
+            </div>
+            <div class="meta-item">
+              <dt>Requester</dt>
+              <dd>
+                {{ requester()?.fullName ?? ('User #' + req.requesterId) }}
+                @if (requester(); as u) {
+                  <span class="meta-sub">{{ u.email }}</span>
+                }
+              </dd>
+            </div>
+            <div class="meta-item">
+              <dt>Assigned Agent</dt>
+              <dd>
+                @if (assignedAgent(); as agent) {
+                  {{ agent.fullName }}
+                  <span class="meta-sub">{{ agent.email }}</span>
+                } @else {
+                  <span class="muted">Unassigned</span>
+                }
+              </dd>
+            </div>
+            <div class="meta-item">
+              <dt>Due At (SLA)</dt>
+              <dd>{{ req.dueAt ? (req.dueAt | date: 'medium') : '—' }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Last Updated</dt>
+              <dd>{{ req.updatedAt | date: 'medium' }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Resolved At</dt>
+              <dd>{{ req.resolvedAt ? (req.resolvedAt | date: 'medium') : '—' }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Closed At</dt>
+              <dd>{{ req.closedAt ? (req.closedAt | date: 'medium') : '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card card-body">
+          <h3 class="section-title">Conversation</h3>
+          <div class="comment-list">
+            @for (comment of comments(); track comment.id) {
+              <article class="comment-item" [class.internal-comment]="comment.internal">
+                <div class="comment-head">
+                  <strong>{{ store.getUserById(comment.authorId)?.fullName ?? ('User #' + comment.authorId) }}</strong>
+                  <span>{{ comment.createdAt | date: 'medium' }}</span>
+                  @if (comment.internal) {
+                    <span class="internal-pill">Internal note</span>
+                  }
+                </div>
+                <p>{{ comment.body }}</p>
+              </article>
+            } @empty {
+              <p class="muted">No conversation has been added yet.</p>
+            }
+          </div>
+
+          <div class="comment-form">
+            <textarea
+              class="form-control"
+              rows="3"
+              placeholder="Add a reply..."
+              [value]="commentText()"
+              (input)="onCommentInput($event)"
+            ></textarea>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              [disabled]="commentText().trim().length === 0"
+              (click)="submitComment()"
+            >
+              Add Comment
+            </button>
+          </div>
+        </section>
+
+        <section class="card card-body">
+          <div class="section-header">
+            <h3 class="section-title">Attachments</h3>
+            <label class="btn btn-secondary btn-sm attachment-button">
+              Attach File
+              <input type="file" (change)="onAttachmentSelected($event)" />
+            </label>
+          </div>
+          @if (attachmentFeedback()) {
+            <div class="alert alert-success" role="status">{{ attachmentFeedback() }}</div>
+          }
+          @if (attachments().length === 0) {
+            <p class="muted">No attachments.</p>
+          } @else {
+            <div class="attachment-list">
+              @for (attachment of attachments(); track attachment.id) {
+                <div class="attachment-item">
+                  <div>
+                    <strong>{{ attachment.fileName }}</strong>
+                    <span>{{ (attachment.fileSize / 1024) | number: '1.0-1' }} KB · {{ store.getUserById(attachment.uploadedBy)?.fullName }}</span>
+                  </div>
+                  <span class="mono">{{ attachment.uploadedAt | date: 'short' }}</span>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="card card-body">
+          <h3 class="section-title">Activity History</h3>
+          <div class="history-grid">
+            <div>
+              <h4>Status changes</h4>
+              @for (entry of statusHistory(); track entry.id) {
+                <div class="history-item">
+                  <span class="history-dot"></span>
+                  <div>
+                    <strong>
+                      {{ entry.oldStatus ? (entry.oldStatus.replace('_', ' ') + ' → ') : '' }}{{ entry.newStatus.replace('_', ' ') }}
+                    </strong>
+                    <span>{{ entry.note }} · {{ entry.changedAt | date: 'short' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+            <div>
+              <h4>Assignments</h4>
+              @for (entry of assignmentHistory(); track entry.id) {
+                <div class="history-item">
+                  <span class="history-dot"></span>
+                  <div>
+                    <strong>{{ store.getUserById(entry.toAgentId)?.fullName ?? ('Agent #' + entry.toAgentId) }}</strong>
+                    <span>
+                      {{ entry.fromAgentId ? ('From ' + (store.getUserById(entry.fromAgentId)?.fullName ?? ('Agent #' + entry.fromAgentId))) : 'Initial assignment' }}
+                      · {{ entry.assignedAt | date: 'short' }}
+                    </span>
+                  </div>
+                </div>
+              } @empty {
+                <p class="muted">No assignment changes.</p>
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="detail-sidebar">
+        @if (canAssignAgent()) {
+          <section class="card card-body action-card">
+            <h3 class="section-title">Assign Agent</h3>
+            <p class="action-help">Only active agents can be assigned to a request.</p>
+            <div class="form-group">
+              <label class="form-label" for="assign-agent">Agent</label>
+              <select
+                id="assign-agent"
+                class="form-control"
+                [value]="selectedAgentId()"
+                (change)="onAgentSelect($event)"
+              >
+                <option value="">Select an active agent...</option>
+                @for (agent of store.activeAgents(); track agent.id) {
+                  <option [value]="agent.id">{{ agent.fullName }} ({{ agent.email }})</option>
+                }
+              </select>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="selectedAgentId() === ''"
+              (click)="saveAssignment()"
+            >
+              Save Assignment
+            </button>
+          </section>
+        }
+
+        @if (canUpdateStatus()) {
+          <section class="card card-body action-card">
+            <h3 class="section-title">Update Status</h3>
+            <p class="action-help">Change the workflow state of this service request.</p>
+            <div class="form-group">
+              <label class="form-label" for="update-status">Status</label>
+              <select
+                id="update-status"
+                class="form-control"
+                [value]="selectedStatus()"
+                (change)="onStatusSelect($event)"
+              >
+                @for (st of statuses; track st) {
+                  <option [value]="st">{{ st.replace('_', ' ') }}</option>
+                }
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" (click)="saveStatus()">
+              Update Status
+            </button>
+          </section>
+        }
+
+        @if (!canAssignAgent() && !canUpdateStatus()) {
+          <section class="card card-body action-card">
+            <h3 class="section-title">Read-Only View</h3>
+            <p class="action-help">
+              Status updates and agent assignments are managed by support agents and administrators.
+            </p>
+          </section>
+        }
+      </aside>
+    </div>
+  }
+}

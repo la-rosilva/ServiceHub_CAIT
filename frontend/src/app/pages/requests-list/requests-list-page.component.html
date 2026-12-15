@@ -1,0 +1,153 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ pageHeading().title }}</h1>
+    <p class="page-subtitle">{{ pageHeading().subtitle }}</p>
+  </div>
+
+  @if (store.currentUser()?.role === 'USER') {
+    <a routerLink="/requests/new" class="btn btn-primary">+ New Request</a>
+  }
+  @if (store.currentUser()?.role === 'ADMIN') {
+    <a routerLink="/admin/agents" class="btn btn-secondary">Manage Agents</a>
+  }
+</div>
+
+<section class="stats-grid" aria-label="Request summary">
+  <div class="stat-card card">
+    <span class="stat-label">Total Visible</span>
+    <strong class="stat-value">{{ summaryCounts().total }}</strong>
+  </div>
+  <div class="stat-card card">
+    <span class="stat-label">Open / Reopened</span>
+    <strong class="stat-value stat-info">{{ summaryCounts().open }}</strong>
+  </div>
+  <div class="stat-card card">
+    <span class="stat-label">In Progress / Hold</span>
+    <strong class="stat-value stat-primary">{{ summaryCounts().active }}</strong>
+  </div>
+  <div class="stat-card card">
+    <span class="stat-label">Resolved / Closed</span>
+    <strong class="stat-value stat-success">{{ summaryCounts().done }}</strong>
+  </div>
+</section>
+
+<section class="card filters-card">
+  <div class="filters-grid">
+    <div class="form-group">
+      <label class="form-label" for="req-search">Search</label>
+      <input
+        id="req-search"
+        type="search"
+        class="form-control"
+        placeholder="Reference no., title, or description..."
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="req-category">Category</label>
+      <select id="req-category" class="form-control" [value]="categoryFilter()" (change)="onCategoryChange($event)">
+        <option value="ALL">All Categories</option>
+        @for (cat of store.categories(); track cat.id) {
+          <option [value]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="req-status">Status</label>
+      <select id="req-status" class="form-control" [value]="statusFilter()" (change)="onStatusChange($event)">
+        <option value="ALL">All Statuses</option>
+        @for (st of statuses; track st) {
+          <option [value]="st">{{ st.replace('_', ' ') }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="req-priority">Priority</label>
+      <select id="req-priority" class="form-control" [value]="priorityFilter()" (change)="onPriorityChange($event)">
+        <option value="ALL">All Priorities</option>
+        @for (p of priorities; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  @if (filteredRequests().length === 0) {
+    <app-empty-state
+      title="No matching service requests"
+      message="Try adjusting your filters or submit a new request."
+    >
+      <div class="empty-actions">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">
+          Clear filters
+        </button>
+        @if (store.currentUser()?.role === 'USER') {
+          <a routerLink="/requests/new" class="btn btn-primary btn-sm">Create request</a>
+        }
+      </div>
+    </app-empty-state>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            @if (store.currentUser()?.role !== 'USER') {
+              <th>Requester</th>
+            }
+            <th>Assigned Agent</th>
+            <th>Due Date</th>
+            <th>Updated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (req of filteredRequests(); track req.id) {
+            <tr>
+              <td class="mono">
+                <a [routerLink]="['/requests', req.id]" class="ref-link">
+                  {{ req.referenceNumber }}
+                </a>
+              </td>
+              <td>
+                <a [routerLink]="['/requests', req.id]" class="title-link">
+                  {{ req.title }}
+                </a>
+              </td>
+              <td>{{ categoryName(req.categoryId) }}</td>
+              <td><app-priority-badge [priority]="req.priority" /></td>
+              <td><app-status-badge [status]="req.status" /></td>
+              @if (store.currentUser()?.role !== 'USER') {
+                <td>{{ userName(req.requesterId) }}</td>
+              }
+              <td>
+                <span [class.muted-text]="req.assignedAgentId === null">
+                  {{ userName(req.assignedAgentId) }}
+                </span>
+              </td>
+              <td class="date-cell">
+                {{ req.dueAt ? (req.dueAt | date: 'mediumDate') : '—' }}
+              </td>
+              <td class="date-cell">{{ req.updatedAt | date: 'short' }}</td>
+              <td class="action-cell">
+                <a [routerLink]="['/requests', req.id]" class="btn btn-secondary btn-sm">
+                  View
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

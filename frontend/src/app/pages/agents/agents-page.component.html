@@ -1,0 +1,107 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Manage Support Agents</h1>
+    <p class="page-subtitle">Create new AGENT accounts and control which agents are active for ticket assignment.</p>
+  </div>
+  <a routerLink="/requests" class="btn btn-secondary">Back to Requests</a>
+</div>
+
+@if (store.currentUser()?.role !== 'ADMIN') {
+<div class="card">
+  <app-empty-state title="Administrator access required"
+    message="Log out and sign in with an ADMIN account to manage agents.">
+    <a routerLink="/requests" class="btn btn-primary btn-sm">Return to Requests</a>
+  </app-empty-state>
+</div>
+} @else {
+@if (errorMessage()) {
+<div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+}
+<div class="agents-layout">
+  <section class="card">
+    <div class="card-header">
+      <h2>Support Agents ({{ store.agents().length }})</h2>
+      <span class="active-summary">
+        {{ store.activeAgents().length }} active
+      </span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (agent of store.agents(); track agent.id) {
+          <tr>
+            <td class="mono">#{{ agent.id }}</td>
+            <td class="agent-name">{{ agent.fullName }}</td>
+            <td>{{ agent.email }}</td>
+            <td><span class="role-badge">{{ agent.role }}</span></td>
+            <td>
+              <span class="active-pill" [class.active]="agent.active" [class.inactive]="!agent.active">
+                {{ agent.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td class="action-cell">
+              <button type="button" class="btn btn-sm" [class.btn-danger-outline]="agent.active"
+                [class.btn-success-outline]="!agent.active" (click)="toggleActive(agent.id, agent.active)">
+                {{ agent.active ? 'Deactivate' : 'Activate' }}
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr><td colspan="6">No agents have been created yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="card card-body create-agent-card">
+    <h2>Create New Agent</h2>
+    <p class="create-help">New agents start active and become available in the assignment list.</p>
+
+    @if (successMessage()) {
+    <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="createAgent()" class="agent-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="agent-name">Full name</label>
+        <input id="agent-name" type="text" class="form-control" formControlName="fullName" placeholder="Sam Agent" />
+        @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+        <span class="form-error">Full name is required (max 100 characters).</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="agent-email">Email</label>
+        <input id="agent-email" type="email" class="form-control" formControlName="email"
+          placeholder="sam@servicehub.dev" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="form-error">Enter a valid email address (max 120 characters).</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="agent-password">Temporary password</label>
+        <input id="agent-password" type="password" class="form-control" formControlName="password"
+          placeholder="At least 8 characters" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="form-error">Password must be 8 to 72 characters.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary">Create Agent</button>
+    </form>
+  </aside>
+</div>
+}

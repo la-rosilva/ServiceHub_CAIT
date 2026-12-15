@@ -1,0 +1,81 @@
+<div class="auth-wrapper">
+  <div class="auth-card card">
+    <div class="auth-header">
+      <div class="auth-brand">
+        <img class="brand-mark" src="servicehub-logo.svg" alt="" />
+        <span>ServiceHub</span>
+      </div>
+      <h1>{{ isRegistering() ? 'Create your account' : 'Sign in to your account' }}</h1>
+    </div>
+
+    @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+    <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+    }
+
+    @if (isRegistering()) {
+    <form [formGroup]="registerForm" (ngSubmit)="submit()" class="auth-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="register-name">Full name</label>
+        <input id="register-name" type="text" class="form-control" formControlName="fullName"
+          autocomplete="name" />
+        @if (registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid) {
+        <span class="form-error">Full name is required (max 100 characters).</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-email">Email</label>
+        <input id="register-email" type="email" class="form-control" formControlName="email"
+          autocomplete="email" />
+        @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+        <span class="form-error">Enter a valid email address (max 120 characters).</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="register-password">Password</label>
+        <input id="register-password" type="password" class="form-control" formControlName="password"
+          autocomplete="new-password" />
+        <span class="form-hint">Must be 8 to 72 characters.</span>
+        @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+        <span class="form-error">Password must be between 8 and 72 characters.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Create account</button>
+    </form>
+    } @else {
+    <form [formGroup]="loginForm" (ngSubmit)="submit()" class="auth-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email</label>
+        <input id="login-email" type="email" class="form-control" formControlName="email"
+          autocomplete="email" />
+        @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+        <span class="form-error">Enter a valid email address (max 120 characters).</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input id="login-password" type="password" class="form-control" formControlName="password"
+          autocomplete="current-password" />
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+        <span class="form-error">Password is required (max 72 characters).</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+    </form>
+    }
+
+    <p class="auth-footer">
+      {{ isRegistering() ? 'Already have an account?' : 'New requester?' }}
+      <button type="button" class="auth-mode-toggle" (click)="setAuthMode(!isRegistering())">
+        {{ isRegistering() ? 'Sign in' : 'Create an account' }}
+      </button>
+    </p>
+  </div>
+</div>

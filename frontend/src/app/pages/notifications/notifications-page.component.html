@@ -1,0 +1,44 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Notifications</h1>
+    <p class="page-subtitle">Updates for your service requests and account activity.</p>
+  </div>
+  @if (store.unreadNotificationCount() > 0) {
+    <button type="button" class="btn btn-secondary" (click)="markAllRead()">Mark all read</button>
+  }
+</div>
+
+<section class="card notifications-card">
+  @if (store.notifications().length === 0) {
+    <app-empty-state
+      title="No notifications"
+      message="New updates for your account will appear here."
+    />
+  } @else {
+    <div class="notification-list">
+      @for (item of store.notifications(); track item.id) {
+        <article class="notification-item" [class.unread]="!item.read">
+          <span class="notification-dot" aria-hidden="true"></span>
+          <div class="notification-content">
+            <p>{{ item.message }}</p>
+            <span>{{ item.createdAt | date: 'medium' }}</span>
+          </div>
+          <div class="notification-actions">
+            @if (item.requestId !== null) {
+              <a
+                [routerLink]="['/requests', item.requestId]"
+                class="btn btn-secondary btn-sm"
+                (click)="markRead(item.id)"
+              >
+                View request
+              </a>
+            }
+            @if (!item.read) {
+              <button type="button" class="btn btn-sm" (click)="markRead(item.id)">Mark read</button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

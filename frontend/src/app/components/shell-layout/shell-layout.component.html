@@ -1,0 +1,128 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a routerLink="/requests" class="brand">
+          <img class="brand-mark" src="servicehub-logo.svg" alt="" />
+          <span class="brand-name">ServiceHub</span>
+        </a>
+
+        @if (store.currentUser(); as user) {
+          <nav class="nav-links" aria-label="Main navigation">
+            <a
+              routerLink="/requests"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="nav-link"
+            >
+              Requests
+            </a>
+            <a routerLink="/notifications" routerLinkActive="active" class="nav-link notification-link">
+              Notifications
+              @if (store.unreadNotificationCount() > 0) {
+                <span class="notification-count">{{ store.unreadNotificationCount() }}</span>
+              }
+            </a>
+            @if (user.role === 'USER') {
+              <a routerLink="/requests/new" routerLinkActive="active" class="nav-link">
+                New Request
+              </a>
+            }
+            @if (user.role === 'ADMIN') {
+              <a routerLink="/admin/agents" routerLinkActive="active" class="nav-link">
+                Manage Agents
+              </a>
+            }
+          </nav>
+        }
+      </div>
+
+      @if (store.currentUser(); as user) {
+        <div class="topbar-right">
+          <div class="user-chip">
+            <div class="user-meta">
+              <span class="user-name">{{ user.fullName }}</span>
+              <span class="user-email">{{ user.email }}</span>
+            </div>
+            <span class="role-pill" [class]="user.role.toLowerCase()">{{ user.role }}</span>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" (click)="logout()">
+            Log out
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          (click)="mobileMenuOpen.set(!mobileMenuOpen())"
+          aria-label="Toggle navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      }
+    </div>
+
+    @if (mobileMenuOpen() && store.currentUser(); as user) {
+      <div class="mobile-drawer">
+        <a
+          routerLink="/requests"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="mobile-link"
+          (click)="mobileMenuOpen.set(false)"
+        >
+          Requests
+        </a>
+        <a
+          routerLink="/notifications"
+          routerLinkActive="active"
+          class="mobile-link"
+          (click)="mobileMenuOpen.set(false)"
+        >
+          Notifications
+          @if (store.unreadNotificationCount() > 0) {
+            <span class="notification-count">{{ store.unreadNotificationCount() }}</span>
+          }
+        </a>
+        @if (user.role === 'USER') {
+          <a
+            routerLink="/requests/new"
+            routerLinkActive="active"
+            class="mobile-link"
+            (click)="mobileMenuOpen.set(false)"
+          >
+            New Request
+          </a>
+        }
+        @if (user.role === 'ADMIN') {
+          <a
+            routerLink="/admin/agents"
+            routerLinkActive="active"
+            class="mobile-link"
+            (click)="mobileMenuOpen.set(false)"
+          >
+            Manage Agents
+          </a>
+        }
+        <div class="mobile-footer">
+          <div class="mobile-user">
+            <strong>{{ user.fullName }}</strong>
+            <span>{{ user.role }} · {{ user.email }}</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="logout()">
+            Log out
+          </button>
+        </div>
+      </div>
+    }
+  </header>
+
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

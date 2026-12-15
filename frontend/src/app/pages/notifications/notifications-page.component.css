@@ -1,0 +1,68 @@
+.notifications-card {
+  overflow: hidden;
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-item {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item.unread {
+  background: var(--primary-soft);
+}
+
+.notification-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.notification-item.unread .notification-dot {
+  background: var(--primary);
+}
+
+.notification-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.notification-content p {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.notification-content span {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 650px) {
+  .notification-item {
+    grid-template-columns: 10px minmax(0, 1fr);
+  }
+
+  .notification-actions {
+    grid-column: 2;
+  }
+}
