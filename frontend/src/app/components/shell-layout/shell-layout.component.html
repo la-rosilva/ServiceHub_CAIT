@@ -123,6 +123,11 @@
   </header>
 
   <main class="main-content">
+    @if (store.backgroundErrorMessage()) {
+      <div class="alert alert-error" role="alert">
+        {{ store.backgroundErrorMessage() }}
+      </div>
+    }
     <router-outlet />
   </main>
 </div>

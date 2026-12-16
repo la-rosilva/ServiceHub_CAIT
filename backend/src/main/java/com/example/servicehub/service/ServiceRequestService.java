@@ -12,6 +12,7 @@ import com.example.servicehub.dto.CreateServiceRequestRequest;
 import com.example.servicehub.dto.ServiceRequestResponse;
 import com.example.servicehub.entity.AssignmentHistory;
 import com.example.servicehub.entity.Category;
+import com.example.servicehub.entity.Notification;
 import com.example.servicehub.entity.RequestPriority;
 import com.example.servicehub.entity.RequestStatus;
 import com.example.servicehub.entity.ServiceRequest;
@@ -19,6 +20,7 @@ import com.example.servicehub.entity.StatusHistory;
 import com.example.servicehub.entity.User;
 import com.example.servicehub.repository.AssignmentHistoryRepository;
 import com.example.servicehub.repository.CategoryRepository;
+import com.example.servicehub.repository.NotificationRepository;
 import com.example.servicehub.repository.ServiceRequestRepository;
 import com.example.servicehub.repository.StatusHistoryRepository;
 import com.example.servicehub.repository.UserRepository;
@@ -36,6 +38,7 @@ public class ServiceRequestService {
 	private final AssignmentHistoryRepository assignmentHistoryRepository;
 	private final StatusHistoryRepository statusHistoryRepository;
 	private final UserRepository userRepository;
+	private final NotificationRepository notificationRepository;
 	private final EntityManager entityManager;
 
 	public ServiceRequestService(
@@ -44,12 +47,14 @@ public class ServiceRequestService {
 			AssignmentHistoryRepository assignmentHistoryRepository,
 			StatusHistoryRepository statusHistoryRepository,
 			UserRepository userRepository,
+			NotificationRepository notificationRepository,
 			EntityManager entityManager) {
 		this.categoryRepository = categoryRepository;
 		this.serviceRequestRepository = serviceRequestRepository;
 		this.assignmentHistoryRepository = assignmentHistoryRepository;
 		this.statusHistoryRepository = statusHistoryRepository;
 		this.userRepository = userRepository;
+		this.notificationRepository = notificationRepository;
 		this.entityManager = entityManager;
 	}
 
@@ -136,6 +141,10 @@ public class ServiceRequestService {
 				newStatus.name(),
 				changedBy,
 				null));
+		notificationRepository.save(new Notification(
+				serviceRequest.getRequester(),
+				serviceRequest,
+				"Your request is now " + newStatus.name().replace('_', ' ') + "."));
 
 		return toResponse(serviceRequest);
 	}
@@ -162,6 +171,9 @@ public class ServiceRequestService {
 		}
 
 		serviceRequest.setAssignedAgent(agent);
+		if (serviceRequest.getStatus() == RequestStatus.OPEN) {
+			serviceRequest.setStatus(RequestStatus.ASSIGNED);
+		}
 		assignmentHistoryRepository.save(new AssignmentHistory(
 				serviceRequest,
 				previousAgent,
@@ -169,6 +181,18 @@ public class ServiceRequestService {
 				assignedBy));
 		entityManager.flush();
 		entityManager.refresh(serviceRequest);
+		if (previousAgent == null && serviceRequest.getStatus() == RequestStatus.ASSIGNED) {
+			statusHistoryRepository.save(new StatusHistory(
+					serviceRequest,
+					"OPEN",
+					"ASSIGNED",
+					assignedBy,
+					"Assigned to " + agent.getFullName()));
+		}
+		notificationRepository.save(new Notification(
+				serviceRequest.getRequester(),
+				serviceRequest,
+				"Your request was assigned to " + agent.getFullName() + "."));
 
 		return toResponse(serviceRequest);
 	}

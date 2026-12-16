@@ -89,6 +89,7 @@ public class ServiceRequest {
 		this.priority = priority;
 		this.status = RequestStatus.OPEN;
 		this.requester = requester;
+		this.dueAt = LocalDateTime.now().plusHours(category.getDefaultSlaHours());
 	}
 
 	public Long getId() {

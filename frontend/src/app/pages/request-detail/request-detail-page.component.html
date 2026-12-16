@@ -18,9 +18,19 @@
   </div>
 } @else {
   @if (request(); as req) {
+    @if (store.requestDetailsErrorMessage()) {
+      <div class="alert alert-error detail-alert" role="alert">
+        {{ store.requestDetailsErrorMessage() }}
+      </div>
+    }
     @if (feedbackMessage()) {
       <div class="alert alert-success detail-alert" role="status">
         {{ feedbackMessage() }}
+      </div>
+    }
+    @if (actionError()) {
+      <div class="alert alert-error detail-alert" role="alert">
+        {{ actionError() }}
       </div>
     }
 
@@ -114,6 +124,9 @@
           </div>
 
           <div class="comment-form">
+            @if (commentError()) {
+              <div class="alert alert-error" role="alert">{{ commentError() }}</div>
+            }
             <textarea
               class="form-control"
               rows="3"
@@ -142,6 +155,9 @@
           @if (attachmentFeedback()) {
             <div class="alert alert-success" role="status">{{ attachmentFeedback() }}</div>
           }
+          @if (attachmentError()) {
+            <div class="alert alert-error" role="alert">{{ attachmentError() }}</div>
+          }
           @if (attachments().length === 0) {
             <p class="muted">No attachments.</p>
           } @else {
@@ -151,6 +167,23 @@
                   <div>
                     <strong>{{ attachment.fileName }}</strong>
                     <span>{{ (attachment.fileSize / 1024) | number: '1.0-1' }} KB · {{ store.getUserById(attachment.uploadedBy)?.fullName }}</span>
+                    @if (attachmentContentUrls()[attachment.id]; as contentUrl) {
+                      @if (attachment.contentType.startsWith('image/')) {
+                        <a [href]="contentUrl" target="_blank" rel="noopener">
+                          <img class="attachment-preview" [src]="contentUrl" [alt]="attachment.fileName" />
+                        </a>
+                      } @else {
+                        <a [href]="contentUrl" [download]="attachment.fileName">Download {{ attachment.fileName }}</a>
+                      }
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        (click)="viewAttachment(attachment.id)"
+                      >
+                        View
+                      </button>
+                    }
                   </div>
                   <span class="mono">{{ attachment.uploadedAt | date: 'short' }}</span>
                 </div>

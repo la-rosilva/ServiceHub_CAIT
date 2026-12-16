@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
-import { MockStoreService } from '../../data/mock-store.service';
+import { ServiceHubStoreService } from '../../data/servicehub-store.service';
 
 @Component({
   selector: 'app-notifications-page',
@@ -11,13 +11,18 @@ import { MockStoreService } from '../../data/mock-store.service';
   styleUrl: './notifications-page.component.css',
 })
 export class NotificationsPageComponent {
-  protected readonly store = inject(MockStoreService);
+  protected readonly store = inject(ServiceHubStoreService);
+  protected readonly errorMessage = signal('');
 
-  protected markRead(notificationId: number): void {
-    this.store.markNotificationRead(notificationId);
+  protected async markRead(notificationId: number): Promise<void> {
+    this.errorMessage.set('');
+    const result = await this.store.markNotificationRead(notificationId);
+    if (!result.ok) this.errorMessage.set(result.error);
   }
 
-  protected markAllRead(): void {
-    this.store.markAllNotificationsRead();
+  protected async markAllRead(): Promise<void> {
+    this.errorMessage.set('');
+    const result = await this.store.markAllNotificationsRead();
+    if (!result.ok) this.errorMessage.set(result.error);
   }
 }

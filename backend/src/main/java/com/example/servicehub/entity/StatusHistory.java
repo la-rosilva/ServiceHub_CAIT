@@ -50,4 +50,12 @@ public class StatusHistory {
 		this.changedBy = changedBy;
 		this.note = note;
 	}
+
+	public Long getId() { return id; }
+	public ServiceRequest getRequest() { return request; }
+	public String getOldStatus() { return oldStatus; }
+	public String getNewStatus() { return newStatus; }
+	public User getChangedBy() { return changedBy; }
+	public String getNote() { return note; }
+	public LocalDateTime getChangedAt() { return changedAt; }
 }

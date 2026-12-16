@@ -48,4 +48,11 @@ public class AssignmentHistory {
 		this.toAgent = toAgent;
 		this.assignedBy = assignedBy;
 	}
+
+	public Long getId() { return id; }
+	public ServiceRequest getRequest() { return request; }
+	public User getFromAgent() { return fromAgent; }
+	public User getToAgent() { return toAgent; }
+	public User getAssignedBy() { return assignedBy; }
+	public LocalDateTime getAssignedAt() { return assignedAt; }
 }

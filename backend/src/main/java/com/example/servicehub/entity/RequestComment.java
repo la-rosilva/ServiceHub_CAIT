@@ -43,4 +43,18 @@ public class RequestComment {
 
 	protected RequestComment() {
 	}
+
+	public RequestComment(ServiceRequest request, User author, String body, boolean internal) {
+		this.request = request;
+		this.author = author;
+		this.body = body;
+		this.internal = internal;
+	}
+
+	public Long getId() { return id; }
+	public ServiceRequest getRequest() { return request; }
+	public User getAuthor() { return author; }
+	public String getBody() { return body; }
+	public boolean isInternal() { return internal; }
+	public LocalDateTime getCreatedAt() { return createdAt; }
 }

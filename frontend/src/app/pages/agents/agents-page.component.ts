@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
-import { MockStoreService } from '../../data/mock-store.service';
+import { ServiceHubStoreService } from '../../data/servicehub-store.service';
 
 @Component({
   selector: 'app-agents-page',
@@ -12,7 +12,7 @@ import { MockStoreService } from '../../data/mock-store.service';
 })
 export class AgentsPageComponent {
   private readonly fb = inject(FormBuilder);
-  protected readonly store = inject(MockStoreService);
+  protected readonly store = inject(ServiceHubStoreService);
 
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
@@ -23,14 +23,14 @@ export class AgentsPageComponent {
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
   });
 
-  protected createAgent(): void {
+  protected async createAgent(): Promise<void> {
     this.errorMessage.set('');
     this.successMessage.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    const result = this.store.createAgent(this.form.getRawValue());
+    const result = await this.store.createAgent(this.form.getRawValue());
     if (!result.ok) {
       this.errorMessage.set(result.error);
       return;
@@ -39,7 +39,16 @@ export class AgentsPageComponent {
     this.form.reset({ fullName: '', email: '', password: '' });
   }
 
-  protected toggleActive(agentId: number, currentActive: boolean): void {
-    this.store.toggleAgentActive(agentId, !currentActive);
+  protected async toggleActive(agentId: number, currentActive: boolean): Promise<void> {
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    const result = await this.store.toggleAgentActive(agentId, !currentActive);
+    if (!result.ok) {
+      this.errorMessage.set(result.error);
+      return;
+    }
+    this.successMessage.set(
+      `${result.agent.fullName} ${result.agent.active ? 'activated' : 'deactivated'}.`,
+    );
   }
 }

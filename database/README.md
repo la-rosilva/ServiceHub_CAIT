@@ -39,6 +39,9 @@ npm run seed:data-only
 ```
 
 The script runs inside a transaction and rolls back on any error.
+For local MySQL (`localhost`, `127.0.0.1`, or `::1`), the seed script allows
+RSA public-key retrieval for `caching_sha2_password` authentication. For a
+remote database, configure TLS or a trusted server public key instead.
 
 ## Demo accounts
 

@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MockStoreService } from '../../data/mock-store.service';
+import { ServiceHubStoreService } from '../../data/servicehub-store.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class LoginPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
-  private readonly store = inject(MockStoreService);
+  private readonly store = inject(ServiceHubStoreService);
   private readonly router = inject(Router);
 
   protected readonly isRegistering = signal(false);
@@ -34,6 +34,11 @@ export class LoginPageComponent {
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.isRegistering.set(params.get('mode') === 'register');
+    });
+    void this.store.ready.then(() => {
+      if (this.store.sessionRestoreErrorMessage()) {
+        this.errorMessage.set(this.store.sessionRestoreErrorMessage());
+      }
     });
   }
 
@@ -58,14 +63,14 @@ export class LoginPageComponent {
     }
   }
 
-  private login(): void {
+  private async login(): Promise<void> {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
 
     const { email, password } = this.loginForm.getRawValue();
-    const result = this.store.login(email, password);
+    const result = await this.store.login(email, password);
     if (!result.ok) {
       this.store.logout();
       this.errorMessage.set(result.error);
@@ -75,14 +80,14 @@ export class LoginPageComponent {
     void this.router.navigate([result.user.role === 'ADMIN' ? '/admin/agents' : '/requests']);
   }
 
-  private register(): void {
+  private async register(): Promise<void> {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       return;
     }
 
     const { fullName, email, password } = this.registerForm.getRawValue();
-    const result = this.store.register(fullName, email, password);
+    const result = await this.store.register(fullName, email, password);
     if (!result.ok) {
       this.errorMessage.set(result.error);
       return;

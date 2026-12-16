@@ -49,4 +49,24 @@ public class Attachment {
 
 	protected Attachment() {
 	}
+
+	public Attachment(ServiceRequest request, String fileName, String filePath, Long fileSize,
+			String contentType, User uploadedBy) {
+		this.request = request;
+		this.fileName = fileName;
+		this.filePath = filePath;
+		this.fileSize = fileSize;
+		this.contentType = contentType;
+		this.uploadedBy = uploadedBy;
+	}
+
+	public Long getId() { return id; }
+	public ServiceRequest getRequest() { return request; }
+	public Long getCommentId() { return comment == null ? null : comment.getId(); }
+	public String getFileName() { return fileName; }
+	public String getFilePath() { return filePath; }
+	public Long getFileSize() { return fileSize; }
+	public String getContentType() { return contentType; }
+	public User getUploadedBy() { return uploadedBy; }
+	public LocalDateTime getUploadedAt() { return uploadedAt; }
 }

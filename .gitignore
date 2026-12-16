@@ -1,0 +1,31 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Local dependency and build output
+**/node_modules/
+**/dist/
+**/target/
+**/.angular/cache/
+**/coverage/
+
+# Runtime uploads and logs
+/backend/uploads/
+*.log
+npm-debug.log*
+
+# Local IDE and operating-system files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Private keys and local certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore

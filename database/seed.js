@@ -22,12 +22,16 @@ const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
+const DB_HOST = process.env.DB_HOST || 'localhost';
+const IS_LOCAL_DB = ['localhost', '127.0.0.1', '::1'].includes(DB_HOST.toLowerCase());
+
 const CONFIG = {
-  host: process.env.DB_HOST || 'localhost',
+  host: DB_HOST,
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'servicehub',
+  allowPublicKeyRetrieval: IS_LOCAL_DB,
 };
 
 const RUN_SCHEMA = !process.argv.includes('--no-schema');
@@ -272,6 +276,7 @@ async function main() {
     port: CONFIG.port,
     user: CONFIG.user,
     password: CONFIG.password,
+    allowPublicKeyRetrieval: CONFIG.allowPublicKeyRetrieval,
     multipleStatements: true,
   });
 

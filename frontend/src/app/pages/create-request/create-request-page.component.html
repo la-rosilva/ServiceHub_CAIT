@@ -13,6 +13,17 @@
 </div>
 } @else {
 <div class="create-layout">
+  @if (submitError()) {
+    <div class="alert alert-error" role="alert">{{ submitError() }}</div>
+  }
+  @if (uploadError()) {
+    <div class="alert alert-error" role="alert">
+      {{ uploadError() }}
+      @if (createdRequestId(); as requestId) {
+        <a [routerLink]="['/requests', requestId]">Open the request to retry the attachment.</a>
+      }
+    </div>
+  }
   <form [formGroup]="form" (ngSubmit)="submit()" class="card card-body create-form" novalidate>
     <div class="form-group">
       <label class="form-label" for="req-title">Title</label>
@@ -81,7 +92,9 @@
 
     <div class="form-actions">
       <a routerLink="/requests" class="btn btn-secondary">Cancel</a>
-      <button type="submit" class="btn btn-primary">Submit Request</button>
+      <button type="submit" class="btn btn-primary" [disabled]="createdRequestId() !== null">
+        {{ createdRequestId() !== null ? 'Request Created' : 'Submit Request' }}
+      </button>
     </div>
   </form>
 

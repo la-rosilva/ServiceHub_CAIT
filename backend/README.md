@@ -22,6 +22,10 @@ Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and
 Hibernate validates entity mappings against the database and does not create or
 modify tables.
 
+Uploaded attachments are stored under `uploads/attachments` in the backend's
+working directory. Set `SERVICEHUB_ATTACHMENTS_DIR` to use a different
+persistent directory. The upload limit is 10 MB per request.
+
 See [database.md](./database.md) for a database schema overview and links to setup instructions.
 
 ## Authentication

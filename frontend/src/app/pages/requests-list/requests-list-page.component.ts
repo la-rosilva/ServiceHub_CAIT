@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { PriorityBadgeComponent } from '../../components/priority-badge/priority-badge.component';
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
-import { MockStoreService } from '../../data/mock-store.service';
+import { ServiceHubStoreService } from '../../data/servicehub-store.service';
 import {
   REQUEST_PRIORITIES,
   REQUEST_STATUSES,
@@ -25,7 +25,7 @@ import {
   styleUrl: './requests-list-page.component.css',
 })
 export class RequestsListPageComponent {
-  protected readonly store = inject(MockStoreService);
+  protected readonly store = inject(ServiceHubStoreService);
   protected readonly statuses = REQUEST_STATUSES;
   protected readonly priorities = REQUEST_PRIORITIES;
 

@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { ShellLayoutComponent } from './components/shell-layout/shell-layout.component';
-import { MockStoreService } from './data/mock-store.service';
+import { ServiceHubStoreService } from './data/servicehub-store.service';
 import { RoleName } from './models/servicehub.models';
 import { AgentsPageComponent } from './pages/agents/agents-page.component';
 import { CreateRequestPageComponent } from './pages/create-request/create-request-page.component';
@@ -11,9 +11,10 @@ import { NotificationsPageComponent } from './pages/notifications/notifications-
 import { RequestDetailPageComponent } from './pages/request-detail/request-detail-page.component';
 import { RequestsListPageComponent } from './pages/requests-list/requests-list-page.component';
 
-const requireDemoSession: CanActivateFn = () => {
-    const store = inject(MockStoreService);
+const requireDemoSession: CanActivateFn = async () => {
+    const store = inject(ServiceHubStoreService);
     const router = inject(Router);
+    await store.ready;
     if (store.currentUser()) {
         return true;
     }
@@ -21,9 +22,10 @@ const requireDemoSession: CanActivateFn = () => {
 };
 
 const requireRole = (...allowedRoles: RoleName[]): CanActivateFn => {
-    return () => {
-        const store = inject(MockStoreService);
+    return async () => {
+        const store = inject(ServiceHubStoreService);
         const router = inject(Router);
+        await store.ready;
         const user = store.currentUser();
         if (!user) {
             return router.createUrlTree(['/login']);

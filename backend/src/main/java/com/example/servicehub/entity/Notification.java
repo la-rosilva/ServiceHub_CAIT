@@ -39,4 +39,19 @@ public class Notification {
 
 	protected Notification() {
 	}
+
+	public Notification(User user, ServiceRequest request, String message) {
+		this.user = user;
+		this.request = request;
+		this.message = message;
+		this.read = false;
+	}
+
+	public Long getId() { return id; }
+	public User getUser() { return user; }
+	public ServiceRequest getRequest() { return request; }
+	public String getMessage() { return message; }
+	public boolean isRead() { return read; }
+	public void setRead(boolean read) { this.read = read; }
+	public LocalDateTime getCreatedAt() { return createdAt; }
 }

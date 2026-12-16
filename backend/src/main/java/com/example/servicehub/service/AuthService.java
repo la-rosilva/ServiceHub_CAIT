@@ -67,6 +67,13 @@ public class AuthService {
 		return jwtService.issueToken(user);
 	}
 
+	@Transactional(readOnly = true)
+	public UserResponse me(com.example.servicehub.security.AuthenticatedUser authenticatedUser) {
+		User user = userRepository.findByIdAndActiveTrue(authenticatedUser.id())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user is inactive"));
+		return toResponse(user);
+	}
+
 	private void validateBcryptPasswordLength(String password) {
 		if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must not exceed 72 UTF-8 bytes");
